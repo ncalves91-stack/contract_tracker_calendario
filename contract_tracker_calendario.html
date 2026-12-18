@@ -18,7 +18,13 @@
 .day.off{border-color:rgba(184,151,255,.55);background:rgba(184,151,255,.10)}
 .day.off-est{border:1px dashed rgba(184,151,255,.65);background:rgba(184,151,255,.06)}
 .day.holiday{border-color:rgba(245,215,110,.58);background:rgba(245,215,110,.11)}
-.day.past.off .num{color:#b7a3e6}.day.past.off-est .num{color:#b7a3e6}.day.past.holiday .num{color:#dbc98a}
+/* Folgas/feriados já passados: mesmo aspecto apagado dos dias de trabalho passados */
+.day.past.off{border-color:rgba(184,151,255,.18);background:rgba(184,151,255,.035)}
+.day.past.off-est{border-color:rgba(184,151,255,.18);background:rgba(184,151,255,.02)}
+.day.past.holiday{border-color:rgba(245,215,110,.20);background:rgba(245,215,110,.035)}
+.day.past.off .num,.day.past.off-est .num{color:#6a6087}
+.day.past.holiday .num{color:#8a8052}
+.day.past.off .tag,.day.past.off-est .tag,.day.past.holiday .tag{opacity:.5}
 .day.past.milestone .num,.day.past.review .num,.day.past.final .num{color:#c3ccd8}
 .tags{display:flex;flex-wrap:wrap;gap:3px;width:100%;margin-top:auto}
 .tag{font-size:9px;line-height:1.15;font-weight:750;border-radius:5px;padding:3px 5px;max-width:100%;letter-spacing:.02em;word-break:break-word}
@@ -55,35 +61,24 @@ const diff=(a,b)=>Math.round((b-a)/DAY), pad=n=>String(n).padStart(2,'0');
 const dateLabel=d=>`${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`;
 let current=today(), shownYear=current.getFullYear(), shownMonth=current.getMonth();
 
-/* ── Folgas confirmadas ─────────────────────────────────────────────
-   • Novembro/Dezembro 2026: datas confirmadas.
-   • Janeiro/Fevereiro 2027: regra 5x2 de segunda e sexta,
-     exceto nas semanas com folga dominical. */
+/* ── Folgas confirmadas ───────────────────────────────────────────── */
 const offDays=new Set([
  '2026-11-27',
  '2026-12-04','2026-12-11','2026-12-13','2026-12-15','2026-12-17','2026-12-21','2026-12-24','2026-12-28',
- '2027-01-03', /* domingo — folga */
+ '2027-01-03',
  '2027-01-11','2027-01-15',
  '2027-01-18','2027-01-22',
- '2027-01-24', /* domingo — folga */
+ '2027-01-24',
  '2027-02-01','2027-02-05',
  '2027-02-08','2027-02-12',
- '2027-02-14'  /* domingo — folga */
+ '2027-02-14'
 ]);
-/* ── Folgas estimadas (segunda folga das semanas com domingo) ───────
-   Segunda-feira seguinte ao domingo de folga. Ainda sem confirmação
-   oficial, por isso aparecem tracejadas e com etiqueta "FOLGA?". */
-const estimatedOffDays=new Set([
- '2027-01-04', /* segunda após 03/01 */
- '2027-01-25', /* segunda após 24/01 */
- '2027-02-15'  /* segunda após 14/02 */
-]);
+/* ── Folgas estimadas (segunda folga das semanas com domingo) ─────── */
+const estimatedOffDays=new Set(['2027-01-04','2027-01-25','2027-02-15']);
 /* ── Feriados ─────────────────────────────────────────────────────── */
 const holidays=new Set(['2026-12-25','2027-01-01']);
 const isoDate=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 
-/* Conta dias úteis entre duas datas, inclusive, excluindo folgas
-   confirmadas, folgas estimadas e feriados — tudo visível no calendário. */
 function countWorkDays(from,to){
  let count=0;
  const d=new Date(from.getTime());
