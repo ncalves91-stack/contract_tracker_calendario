@@ -14,11 +14,27 @@
 .nav{display:flex;gap:7px}.nav button{width:36px;height:36px;border:1px solid var(--line);border-radius:10px;background:#202c3a;color:var(--text);font-size:18px;cursor:pointer}.nav button:hover:not(:disabled){background:#2a3b50;border-color:rgba(139,189,255,.35)}.nav button:disabled{opacity:.28;cursor:not-allowed}
 .weekdays,.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px}.weekdays{margin-bottom:8px}.weekdays div{text-align:center;color:#7f8da0;font-size:10px;font-weight:750;letter-spacing:.08em;padding:6px 0}
 .day{min-height:82px;border:1px solid rgba(255,255,255,.065);border-radius:12px;background:rgba(255,255,255,.025);padding:9px;position:relative;display:flex;flex-direction:column;align-items:flex-start;gap:5px}.day.empty{background:transparent;border-color:transparent}.day .num{font-size:13px;font-weight:650;color:#e5ebf2;font-variant-numeric:tabular-nums}
-.day.past{background:rgba(255,255,255,.018);border-color:rgba(255,255,255,.035)}.day.past .num{color:#596575}.day.today{background:rgba(139,189,255,.16);border:1px solid rgba(139,189,255,.8);box-shadow:0 0 0 1px rgba(139,189,255,.12),0 0 22px rgba(89,151,224,.13)}.day.today .num{color:#fff;font-size:15px}.day.future{background:rgba(255,255,255,.045)}.day.milestone{border-color:rgba(240,196,119,.55);background:rgba(240,196,119,.075)}.day.review{border-color:rgba(139,189,255,.5);background:rgba(139,189,255,.07)}.day.final{border-color:rgba(117,215,176,.65);background:rgba(117,215,176,.09)}
+.day.past{background:rgba(255,255,255,.018);border-color:rgba(255,255,255,.035)}.day.past .num{color:#596575}
+/* ── HOJE: hachurado diagonal + brilho pulsante (destaque) ── */
+@keyframes todayPulse{
+ 0%,100%{box-shadow:0 0 0 1px rgba(139,189,255,.22),0 0 24px rgba(89,151,224,.24),inset 0 0 16px rgba(139,189,255,.10)}
+ 50%{box-shadow:0 0 0 1px rgba(139,189,255,.40),0 0 34px rgba(89,151,224,.38),inset 0 0 22px rgba(139,189,255,.16)}
+}
+.day.today{
+ background:
+  repeating-linear-gradient(135deg,rgba(139,189,255,.14) 0 4px,rgba(139,189,255,0) 4px 9px),
+  rgba(139,189,255,.16);
+ border:1px solid rgba(139,189,255,.9);
+ box-shadow:0 0 0 1px rgba(139,189,255,.22),0 0 24px rgba(89,151,224,.24),inset 0 0 16px rgba(139,189,255,.10);
+ animation:todayPulse 2.6s ease-in-out infinite;
+}
+.day.today .num{color:#fff;font-size:15px;text-shadow:0 0 10px rgba(139,189,255,.75)}
+@media(prefers-reduced-motion:reduce){.day.today{animation:none}}
+/* ─────────────────────────────────────────────────────────── */
+.day.future{background:rgba(255,255,255,.045)}.day.milestone{border-color:rgba(240,196,119,.55);background:rgba(240,196,119,.075)}.day.review{border-color:rgba(139,189,255,.5);background:rgba(139,189,255,.07)}.day.final{border-color:rgba(117,215,176,.65);background:rgba(117,215,176,.09)}
 .day.off{border-color:rgba(184,151,255,.55);background:rgba(184,151,255,.10)}
 .day.off-est{border:1px dashed rgba(184,151,255,.65);background:rgba(184,151,255,.06)}
 .day.holiday{border-color:rgba(245,215,110,.58);background:rgba(245,215,110,.11)}
-/* Folgas/feriados já passados: mesmo aspecto apagado dos dias de trabalho passados */
 .day.past.off{border-color:rgba(184,151,255,.18);background:rgba(184,151,255,.035)}
 .day.past.off-est{border-color:rgba(184,151,255,.18);background:rgba(184,151,255,.02)}
 .day.past.holiday{border-color:rgba(245,215,110,.20);background:rgba(245,215,110,.035)}
@@ -61,7 +77,6 @@ const diff=(a,b)=>Math.round((b-a)/DAY), pad=n=>String(n).padStart(2,'0');
 const dateLabel=d=>`${pad(d.getDate())}/${pad(d.getMonth()+1)}/${d.getFullYear()}`;
 let current=today(), shownYear=current.getFullYear(), shownMonth=current.getMonth();
 
-/* ── Folgas confirmadas ───────────────────────────────────────────── */
 const offDays=new Set([
  '2026-11-27',
  '2026-12-04','2026-12-11','2026-12-13','2026-12-15','2026-12-17','2026-12-21','2026-12-24','2026-12-28',
@@ -73,9 +88,7 @@ const offDays=new Set([
  '2027-02-08','2027-02-12',
  '2027-02-14'
 ]);
-/* ── Folgas estimadas (segunda folga das semanas com domingo) ─────── */
 const estimatedOffDays=new Set(['2027-01-04','2027-01-25','2027-02-15']);
-/* ── Feriados ─────────────────────────────────────────────────────── */
 const holidays=new Set(['2026-12-25','2027-01-01']);
 const isoDate=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 
