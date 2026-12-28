@@ -198,10 +198,6 @@ const offDays=new Set([
 const estimatedOffDays=new Set(['2027-01-04','2027-01-25','2027-02-15']);
 const holidays=new Map([['2026-12-25','Natal'],['2027-01-01','Confraternização Universal']]);
 
-/* ── Registros de ponto ─────────────────────────────────────────────
-   Agora persistem em localStorage. Os pontos já informados ficam como
-   padrão inicial; qualquer registro salvo pelo pop-up é gravado e
-   sobrevive a recarregamentos da página. */
 const DEFAULT_RECORDS={
  '2026-12-09':{in:'14:02',outLunch:'15:34',inLunch:'16:36',out:'22:21'},
  '2026-12-10':{in:'13:59',outLunch:'15:35',inLunch:'16:35',out:'22:25'},
@@ -310,6 +306,10 @@ function recomputeOpenDay(){
  const d=findOpenDay();
  openDayKey=d?isoDate(d):null;
 }
+/* Só mostra o botão/tag REGISTRAR se o dia aberto já chegou (hoje ou passado). */
+function isOpenVisible(key){
+ return key===openDayKey && key<=isoDate(current);
+}
 
 function relative(n){
  if(n===0)return 'hoje';
@@ -416,7 +416,7 @@ function renderPanel(){
   p.appendChild(editBtn);
  }
 
- if(selectedKey===openDayKey){
+ if(isOpenVisible(selectedKey)){
   const btn=document.createElement('button');btn.className='dp-register';btn.textContent='Registrar ponto deste dia';
   btn.addEventListener('click',()=>openModal(date));
   p.appendChild(btn);
@@ -471,7 +471,7 @@ function renderCalendar(){
   else if(date.getTime()===REVIEW.getTime()){cell.classList.add('review');tags.push({text:'Conferir',cls:'review'})}
   else if(date.getTime()===FINAL.getTime()){cell.classList.add('final');tags.push({text:'90º dia',cls:'final'})}
   if(records[key]){cell.classList.add('recorded');tags.push({text:'PONTO',cls:'rec'})}
-  if(key===openDayKey){cell.classList.add('open');tags.push({text:'REGISTRAR',cls:'open'})}
+  if(isOpenVisible(key)){cell.classList.add('open');tags.push({text:'REGISTRAR',cls:'open'})}
   if(tags.length){
    const wrap=document.createElement('div');wrap.className='tags';
    tags.forEach(t=>{const tag=document.createElement('span');tag.className='tag '+t.cls;tag.textContent=t.text;wrap.appendChild(tag)});
@@ -481,10 +481,10 @@ function renderCalendar(){
   cell.setAttribute('aria-pressed',key===selectedKey);
   if(key===selectedKey)cell.classList.add('selected');
   cell.addEventListener('click',()=>{
-   if(key===openDayKey){openModal(date)}else{select(key)}
+   if(isOpenVisible(key)){openModal(date)}else{select(key)}
   });
   cell.addEventListener('keydown',e=>{
-   if(e.key==='Enter'||e.key===' '){e.preventDefault();if(key===openDayKey){openModal(date)}else{select(key)}}
+   if(e.key==='Enter'||e.key===' '){e.preventDefault();if(isOpenVisible(key)){openModal(date)}else{select(key)}}
    else if(e.key==='ArrowRight'||e.key==='ArrowLeft'||e.key==='ArrowDown'||e.key==='ArrowUp'){
     e.preventDefault();
     const step={ArrowRight:1,ArrowLeft:-1,ArrowDown:7,ArrowUp:-7}[e.key];
